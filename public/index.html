@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meta India — Connect, Share &amp; Create</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="brand-link" id="brand-home-btn" title="Meta India Home">
+        <span class="meta-mark">M</span>
+        <span>
+          <span class="brand-name">Meta</span>
+          <span class="brand-region">India</span>
+        </span>
+      </div>
+
+      <nav class="nav-apps" aria-label="Meta Apps">
+        <button type="button" class="nav-app-btn active" data-app-slot="0">Facebook</button>
+        <button type="button" class="nav-app-btn" data-app-slot="1">Instagram</button>
+        <button type="button" class="nav-app-btn" data-app-slot="2">WhatsApp</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="nav-cookies-btn" type="button" class="btn btn-ghost btn-sm">Cookie Settings</button>
+        <button id="nav-privacy-btn" type="button" class="btn btn-ghost btn-sm">Privacy Notice</button>
+
+        <div id="nav-guest-actions" class="nav-actions">
+          <button id="nav-login-btn" type="button" class="btn btn-secondary btn-sm">Log In</button>
+          <button id="nav-signup-btn" type="button" class="btn btn-primary btn-sm">Sign Up</button>
+        </div>
+
+        <div id="nav-user-actions" class="nav-actions hidden">
+          <div class="user-chip">
+            <span id="nav-user-avatar" class="avatar">U</span>
+            <span id="nav-user-name">User</span>
+            <span id="nav-verified-badge" class="badge badge-verified">Verified</span>
+          </div>
+          <button id="nav-logout-btn" type="button" class="btn btn-secondary btn-sm">Log Out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NON-INTRUSIVE NOTIFICATION BANNER -->
+  <div id="toast-wrapper" class="banner-toast hidden">
+    <div id="toast-box" class="toast-box toast-info">
+      <span id="toast-text"></span>
+      <button id="toast-close-btn" type="button" class="btn btn-ghost btn-sm">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- VIEW 1: REAL CONSUMER SIGN UP / LOG IN LANDING PAGE -->
+  <section id="auth-view" class="auth-shell">
+    <div>
+      <div class="hero-eyebrow">Meta Platforms India · Privacy-First Experience</div>
+      <h1 class="hero-title">Connect across Facebook, Instagram, and WhatsApp.</h1>
+      <p class="hero-desc">
+        Create your account or browse as a guest. You stay in control of how your data is used across every Meta experience, backed by DPDP Act 2023 consent controls.
+      </p>
+
+      <div class="product-strip">
+        <div class="product-pill">
+          <span class="product-dot" style="background:#0866ff"></span>
+          Facebook Web
+        </div>
+        <div class="product-pill">
+          <span class="product-dot" style="background:#e1306c"></span>
+          Instagram
+        </div>
+        <div class="product-pill">
+          <span class="product-dot" style="background:#25d366"></span>
+          WhatsApp
+        </div>
+      </div>
+
+      <div class="guest-callout">
+        <div>
+          <strong>Want to explore before creating an account?</strong>
+          <p>Browse Meta India as an unverified guest and manage your privacy &amp; cookie consent anytime.</p>
+        </div>
+        <button id="continue-guest-btn" type="button" class="btn btn-secondary">
+          Continue as Guest
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-signup" type="button" class="auth-tab active" role="tab">Create Account</button>
+        <button id="tab-login" type="button" class="auth-tab" role="tab">Log In</button>
+      </div>
+
+      <!-- SIGN UP FORM -->
+      <form id="signup-form">
+        <div class="form-row">
+          <div class="field">
+            <label for="signup-name">Full name</label>
+            <input id="signup-name" type="text" placeholder="Karan Malhotra" required />
+          </div>
+          <div class="field">
+            <label for="signup-phone">Mobile number</label>
+            <input id="signup-phone" type="tel" placeholder="+91 98765 01234" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="signup-email">Email address</label>
+          <input id="signup-email" type="email" placeholder="karan.malhotra@example.in" required />
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="signup-password">New password</label>
+            <input id="signup-password" type="password" placeholder="At least 6 characters" minlength="6" required />
+          </div>
+          <div class="field">
+            <label for="signup-app">Get started on</label>
+            <select id="signup-app"></select>
+          </div>
+        </div>
+
+        <div class="consent-notice-inline">
+          <strong>Your privacy choices:</strong> When you sign up, our DPDP consent notice will open so you can review and choose which data purposes to allow for your verified account.
+        </div>
+
+        <button id="signup-submit-btn" type="submit" class="btn btn-primary btn-lg btn-full">
+          Sign Up
+        </button>
+      </form>
+
+      <!-- LOG IN FORM -->
+      <form id="login-form" class="hidden">
+        <div class="field">
+          <label for="login-email">Email address</label>
+          <input id="login-email" type="email" placeholder="you@example.in" required />
+        </div>
+
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" placeholder="Password" required />
+        </div>
+
+        <button id="login-submit-btn" type="submit" class="btn btn-primary btn-lg btn-full">
+          Log In
+        </button>
+
+        <div class="divider">or try an existing Meta India account</div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm quick-user-btn" data-email="aarav.sharma@example.in" style="flex:1">
+            Aarav Sharma
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm quick-user-btn" data-email="priya.nair@example.com" style="flex:1">
+            Priya Nair
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- VIEW 2: REAL CONSUMER PORTAL FEED (VERIFIED USER OR UNVERIFIED GUEST) -->
+  <section id="portal-view" class="portal-shell hidden">
+    <!-- LEFT SIDEBAR: PROFILE & NAVIGATION -->
+    <aside>
+      <div class="panel">
+        <div class="profile-header">
+          <div id="side-avatar" class="profile-avatar-lg guest">G</div>
+          <div>
+            <div id="side-name" style="font-weight:700; font-size:15px;">Guest Visitor</div>
+            <div id="side-email" style="font-size:12px; color:var(--text-secondary);">Not signed in</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <span id="side-verification-badge" class="badge badge-unverified">Unverified Visitor</span>
+        </div>
+
+        <div id="side-guest-cta" style="margin-bottom:14px;">
+          <button id="side-signup-btn" type="button" class="btn btn-primary btn-sm btn-full">
+            Sign Up &amp; Verify Account
+          </button>
+        </div>
+
+        <div class="menu-list">
+          <button id="side-privacy-btn" type="button" class="menu-btn">
+            <span>Privacy Preferences</span>
+            <span style="color:var(--meta-blue); font-size:12px;">Edit</span>
+          </button>
+          <button id="side-cookies-btn" type="button" class="menu-btn">
+            <span>Cookie Preferences</span>
+            <span style="color:var(--meta-blue); font-size:12px;">Edit</span>
+          </button>
+          <a id="side-rights-link" href="#" target="_blank" rel="noopener" class="menu-btn">
+            <span>Your Data Rights Portal</span>
+            <span style="color:var(--text-secondary); font-size:12px;">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">Meta Ecosystem</h3>
+        <p class="panel-sub">Switch apps to see separate consent preferences per platform.</p>
+        <div class="menu-list" id="side-app-list"></div>
+      </div>
+    </aside>
+
+    <!-- CENTER FEED -->
+    <main>
+      <div class="panel feed-composer">
+        <div id="composer-avatar" class="avatar guest">G</div>
+        <input id="composer-input" class="composer-input" type="text" placeholder="Share an update with Meta India…" />
+        <button id="composer-post-btn" type="button" class="btn btn-primary btn-sm">Post</button>
+      </div>
+
+      <div id="feed-container"></div>
+    </main>
+
+    <!-- RIGHT SIDEBAR: PRIVACY CONTROLS -->
+    <aside>
+      <div class="panel">
+        <h3 class="panel-title">Your Privacy Controls</h3>
+        <p class="panel-sub" id="privacy-panel-sub">Active privacy choices for this app</p>
+
+        <div id="policy-tabs" class="policy-tabs"></div>
+
+        <div id="preferences-list"></div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+          <button id="right-manage-privacy-btn" type="button" class="btn btn-primary btn-sm btn-full">
+            Review &amp; Update Consent
+          </button>
+          <button id="right-manage-cookies-btn" type="button" class="btn btn-secondary btn-sm btn-full">
+            Manage Cookie Settings
+          </button>
+          <button id="right-withdraw-btn" type="button" class="btn btn-danger-ghost btn-sm btn-full">
+            Withdraw My Consent
+          </button>
+        </div>
+
+        <div class="footer-links">
+          <a id="footer-rights-link" href="#" target="_blank" rel="noopener">Data Principal Portal</a>
+          <span>·</span>
+          <span>DPDP Act 2023 Compliant</span>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <script src="/app.js"></script>
+</body>
+</html>
