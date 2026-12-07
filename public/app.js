@@ -72,6 +72,15 @@
       else localStorage.removeItem(`sgrc_cookie_phone_${cid}`);
       if (user.name) localStorage.setItem(`sgrc_cookie_name_${cid}`, user.name);
       else localStorage.removeItem(`sgrc_cookie_name_${cid}`);
+      if (window.SgrcCookieBanner?.setIdentity) {
+        window.SgrcCookieBanner.setIdentity({
+          id: user.email,
+          email: user.email,
+          phone: user.phone || undefined,
+          name: user.name || undefined,
+          is_verified: true,
+        });
+      }
     } else {
       const gid = localStorage.getItem('tsidpdp_principal_id');
       if (gid) localStorage.setItem(`sgrc_cookie_principal_${cid}`, gid);
@@ -309,7 +318,6 @@
     }
 
     await refreshConsentAndRender();
-    showCookieBannerIfMissing();
   }
 
   function restoreAfterSignupPrompt() {
@@ -331,12 +339,19 @@
   // ---------------------------------------------------------------------------
   async function completeSignup(payload) {
     try {
+      const cid = state.config.companyId;
+      const cookiePrincipal = localStorage.getItem(`sgrc_cookie_principal_${cid}`) || '';
+      const policyPrincipal = localStorage.getItem('tsidpdp_principal_id') || '';
+      const guestPrincipalId =
+        (cookiePrincipal.startsWith('principal_') ? cookiePrincipal : '') ||
+        (policyPrincipal.startsWith('principal_') ? policyPrincipal : '');
       const res = await fetch('/api/portal/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...payload,
-          companyId: state.config.companyId,
+          companyId: cid,
+          guestPrincipalId,
         }),
       });
       const data = await res.json();
@@ -432,7 +447,8 @@
     const displayName = isVerified ? state.currentUser.name : 'Guest Visitor';
     const init = initialsOf(displayName);
 
-    // Navbar app highlight
+    // Navbar app highlight (hide app switcher once logged in)
+    document.querySelector('.nav-apps')?.classList.toggle('hidden', isVerified);
     document.querySelectorAll('.nav-app-btn').forEach((btn) => {
       const slot = Number(btn.getAttribute('data-app-slot'));
       const slotApp = state.config.apps[slot];
@@ -780,14 +796,6 @@
       openPolicyFromAuthForm('signup');
     });
 
-    $('login-consent-checkbox').addEventListener('change', (e) => {
-      if (e.target.checked) openPolicyFromAuthForm('login');
-    });
-    $('login-open-policy-btn').addEventListener('click', (e) => {
-      e.preventDefault();
-      openPolicyFromAuthForm('login');
-    });
-
     $('nav-signup-btn').addEventListener('click', () => {
       state.view = 'auth';
       localStorage.setItem('portal_view', 'auth');
@@ -848,9 +856,13 @@
 
       const payload = { name, email, phone, password, preferredAppKey };
       const existingBucket = readBucketSnapshot(`user:${email}`);
-      if (existingBucket[tokenStorageKey()]) {
-        saveSdkBucket('__guest__');
-        loadSdkBucket(`user:${email}`);
+      if (localStorage.getItem(tokenStorageKey()) || existingBucket[tokenStorageKey()]) {
+        if (!existingBucket[tokenStorageKey()]) {
+          saveSdkBucket(`user:${email}`);
+        } else {
+          saveSdkBucket('__guest__');
+          loadSdkBucket(`user:${email}`);
+        }
         await completeSignup(payload);
         return;
       }
@@ -970,15 +982,6 @@
       wireEvents();
       injectCookieBanner();
 
-      // Silently mount consent-widget if user already has a consent token for this app/policy
-      if (localStorage.getItem(tokenStorageKey())) {
-        openPrivacyNotice(
-          state.currentUser
-            ? { principal: state.currentUser.email, email: state.currentUser.email, phone: state.currentUser.phone }
-            : {}
-        );
-      }
-
       await refreshConsentAndRender();
 
       const justLoggedIn = sessionStorage.getItem('portal_just_logged_in') === '1';
@@ -997,7 +1000,7 @@
         } else {
           showCookieBannerIfMissing();
         }
-      } else if (state.view === 'portal') {
+      } else {
         showCookieBannerIfMissing();
       }
     } catch (err) {

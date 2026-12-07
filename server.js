@@ -151,6 +151,8 @@ async function attestContactsWithSimplyConsent({ companyId, principalId, email, 
         email,
         phone,
         name,
+        is_verified: true,
+        isVerified: true,
       }),
     });
     const data = await res.json().catch(() => ({}));
@@ -212,6 +214,7 @@ app.post('/api/portal/signup', async (req, res) => {
   const password = String(req.body?.password || '');
   const preferredAppKey = String(req.body?.preferredAppKey || APPS[0].key).trim();
   const companyId = String(req.body?.companyId || META_COMPANY_ID).trim();
+  const guestPrincipalId = String(req.body?.guestPrincipalId || '').trim();
 
   if (!name || !email || !email.includes('@')) {
     return res.status(400).json({ status: 'error', message: 'Valid full name and email address are required.' });
@@ -227,7 +230,7 @@ app.post('/api/portal/signup', async (req, res) => {
 
   const attestation = await attestContactsWithSimplyConsent({
     companyId,
-    principalId: email,
+    principalId: guestPrincipalId || email,
     email,
     phone,
     name,
