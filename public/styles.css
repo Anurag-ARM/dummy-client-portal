@@ -570,7 +570,7 @@ a:hover {
   margin: 22px auto;
   padding: 0 20px;
   display: grid;
-  grid-template-columns: 270px minmax(0, 1fr) 310px;
+  grid-template-columns: 270px minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }

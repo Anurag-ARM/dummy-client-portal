@@ -491,7 +491,6 @@
 
     const rightsUrl = `${state.config.simplyConsentFrontendUrl}/portal/${encodeURIComponent(state.config.companyId)}`;
     $('side-rights-link').href = rightsUrl;
-    $('footer-rights-link').href = rightsUrl;
 
     // Composer
     const compAvatar = $('composer-avatar');
@@ -500,43 +499,6 @@
     $('composer-input').placeholder = isVerified
       ? `What's on your mind, ${displayName.split(' ')[0]}?`
       : 'Sign up to share posts, or browse feed below…';
-
-    // Policy switcher tabs on right panel
-    $('privacy-panel-sub').textContent = `Privacy settings for ${app.name}`;
-    $('policy-tabs').innerHTML = app.policies
-      .map(
-        (p) => `
-        <button type="button" class="policy-chip ${p === state.policyId ? 'active' : ''}" data-policy="${escapeHtml(p)}">
-          ${escapeHtml(formatPolicyTitle(p))}
-        </button>`
-      )
-      .join('');
-
-    document.querySelectorAll('.policy-chip').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        navigateWithContext(state.appKey, btn.getAttribute('data-policy'));
-      });
-    });
-
-    // Right sidebar plain-English preference summary
-    const purposes = state.config.policyPurposes[state.policyId] || [];
-    const hasAnyActive = purposes.some((p) => state.consentState[p.id]);
-    $('preferences-list').innerHTML = purposes
-      .map((p) => {
-        const allowed = Boolean(state.consentState[p.id]);
-        return `
-          <div class="pref-row">
-            <div>
-              <div class="pref-name">${escapeHtml(p.name)}</div>
-              <div class="pref-desc">${p.mandatory ? 'Essential for service' : 'Optional preference'}</div>
-            </div>
-            <span class="badge ${allowed ? 'badge-verified' : 'badge-blocked'}">${allowed ? 'Allowed' : 'Off'}</span>
-          </div>`;
-      })
-      .join('');
-
-    const hasBrowserToken = Boolean(localStorage.getItem(tokenStorageKey()));
-    $('right-withdraw-btn').classList.toggle('hidden', !hasBrowserToken && !hasAnyActive);
 
     renderFeed(app, isVerified);
   }
@@ -658,34 +620,6 @@
           </div>
         </article>
       `);
-
-      cards.push(`
-        <article class="post-card">
-          <div class="post-header">
-            <div class="post-author">
-              <span class="avatar" style="background:#4f46e5">★</span>
-              <div>
-                <div class="post-meta-title">Suggested For You</div>
-                <div class="post-meta-time">Cross-App Personalization &amp; Ads</div>
-              </div>
-            </div>
-            <span class="badge ${adsAllowed ? 'badge-verified' : 'badge-blocked'}">${adsAllowed ? 'Personalized' : 'Off'}</span>
-          </div>
-          ${
-            adsAllowed
-              ? `<p class="post-body">Because you allowed <strong>Cross-App Personalization &amp; Ads</strong>, you're seeing curated Indian creator spotlights and relevant recommendations.</p>
-                 <div class="post-media">
-                   <strong style="display:block;font-size:15px;margin-bottom:4px;">Creator Spotlight · Bengaluru &amp; Mumbai</strong>
-                   <span style="font-size:13px;color:#334155;">Personalized recommendations based on your active consent on ${escapeHtml(app.name)}.</span>
-                 </div>`
-              : `<div class="consent-gated-placeholder">
-                  <h4>Personalized Recommendations Are Off</h4>
-                  <p>You declined or withdrew consent for <strong>Cross-App Personalization &amp; Ads</strong>. No personalized ad profiling is running for your session.</p>
-                  <button type="button" class="btn btn-secondary btn-sm feed-open-consent">Change Privacy Choice</button>
-                </div>`
-          }
-        </article>
-      `);
     }
 
     $('feed-container').innerHTML = cards.join('');
@@ -741,13 +675,9 @@
     $('side-cookies-btn').addEventListener('click', () => {
       if (window.SgrcCookieBanner) window.SgrcCookieBanner.showSettings();
     });
-    $('right-manage-cookies-btn').addEventListener('click', () => {
-      if (window.SgrcCookieBanner) window.SgrcCookieBanner.showSettings();
-    });
 
     $('nav-privacy-btn').addEventListener('click', openActiveConsentNotice);
     $('side-privacy-btn').addEventListener('click', openActiveConsentNotice);
-    $('right-manage-privacy-btn').addEventListener('click', openActiveConsentNotice);
 
     // Auth view switchers
     function switchAuthTab(mode) {
@@ -926,22 +856,6 @@
       localStorage.setItem('portal_view', 'auth');
       loadSdkBucket('__guest__', { createGuestId: true });
       window.location.reload();
-    });
-
-    // Withdraw consent
-    $('right-withdraw-btn').addEventListener('click', async () => {
-      if (!window.TsiDpdpConsent || !localStorage.getItem(tokenStorageKey())) {
-        showToast('No consent token is stored on this browser for this notice. Manage your consent from the original device or the Data Principal Portal.', 'info');
-        return;
-      }
-      const res = await window.TsiDpdpConsent.revokeConsent();
-      saveSdkBucket(activeBucketKey());
-      if (res && res.status === 'success') {
-        showToast('Consent withdrawn successfully.', 'success');
-      } else {
-        showToast((res && res.message) || 'Could not withdraw consent.', 'error');
-      }
-      await refreshConsentAndRender();
     });
 
     // Demo post composer
