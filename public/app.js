@@ -214,7 +214,7 @@
     }
 
     const s = document.createElement('script');
-    s.src = `${simplyConsentApiUrl}/sdk/v1/consent-widget.js?company_id=${encodeURIComponent(companyId)}`;
+    s.src = `${simplyConsentApiUrl}/sdk/v1/consent-widget.js?company_id=${encodeURIComponent(companyId)}&v=2`;
     s.setAttribute('data-company', companyId);
     s.setAttribute('data-policy', state.policyId);
     if (state.appKey) s.setAttribute('data-app', state.appKey);
@@ -234,6 +234,15 @@
       const isOpen = Boolean(overlay);
 
       if (isOpen) {
+        if (!overlay.classList.contains('tsi-is-expanded')) {
+          const customizeBtn = Array.from(overlay.querySelectorAll('button')).find((b) =>
+            /customize|manage/i.test(b.textContent || '')
+          );
+          if (customizeBtn) {
+            customizeBtn.click();
+            return;
+          }
+        }
         if (bannerEl) hideCookieBannerBarTemporarily();
         if (!modalWasOpen) modalWasOpen = true;
       } else {
@@ -751,6 +760,33 @@
 
     $('tab-signup').addEventListener('click', () => switchAuthTab('signup'));
     $('tab-login').addEventListener('click', () => switchAuthTab('login'));
+
+    function openPolicyFromAuthForm(mode) {
+      if (mode === 'signup') {
+        const email = $('signup-email').value.trim().toLowerCase();
+        const phone = $('signup-phone').value.trim();
+        openPrivacyNotice(email ? { principal: email, email, phone } : {});
+      } else {
+        const email = $('login-email').value.trim().toLowerCase();
+        openPrivacyNotice(email ? { principal: email, email } : {});
+      }
+    }
+
+    $('signup-consent-checkbox').addEventListener('change', (e) => {
+      if (e.target.checked) openPolicyFromAuthForm('signup');
+    });
+    $('signup-open-policy-btn').addEventListener('click', (e) => {
+      e.preventDefault();
+      openPolicyFromAuthForm('signup');
+    });
+
+    $('login-consent-checkbox').addEventListener('change', (e) => {
+      if (e.target.checked) openPolicyFromAuthForm('login');
+    });
+    $('login-open-policy-btn').addEventListener('click', (e) => {
+      e.preventDefault();
+      openPolicyFromAuthForm('login');
+    });
 
     $('nav-signup-btn').addEventListener('click', () => {
       state.view = 'auth';

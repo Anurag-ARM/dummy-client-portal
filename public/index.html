@@ -123,8 +123,13 @@
           </div>
         </div>
 
-        <div class="consent-notice-inline">
-          <strong>Your privacy choices:</strong> When you sign up, our DPDP consent notice will open so you can review and choose which data purposes to allow for your verified account.
+        <div class="consent-checkbox-field">
+          <label class="consent-checkbox-label" for="signup-consent-checkbox">
+            <input id="signup-consent-checkbox" type="checkbox" required />
+            <span>
+              I agree to the <button type="button" id="signup-open-policy-btn" class="consent-link-btn">DPDP Privacy &amp; Consent Notice</button> <span class="required-star">*</span>
+            </span>
+          </label>
         </div>
 
         <button id="signup-submit-btn" type="submit" class="btn btn-primary btn-lg btn-full">
@@ -142,6 +147,15 @@
         <div class="field">
           <label for="login-password">Password</label>
           <input id="login-password" type="password" placeholder="Password" required />
+        </div>
+
+        <div class="consent-checkbox-field">
+          <label class="consent-checkbox-label" for="login-consent-checkbox">
+            <input id="login-consent-checkbox" type="checkbox" required />
+            <span>
+              I agree to the <button type="button" id="login-open-policy-btn" class="consent-link-btn">DPDP Privacy &amp; Consent Notice</button> <span class="required-star">*</span>
+            </span>
+          </label>
         </div>
 
         <button id="login-submit-btn" type="submit" class="btn btn-primary btn-lg btn-full">
