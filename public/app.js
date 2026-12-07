@@ -368,8 +368,13 @@
       state.view = 'portal';
       localStorage.setItem('portal_current_user', JSON.stringify(user));
       localStorage.setItem('portal_view', 'portal');
+      localStorage.setItem('tsidpdp_principal_id', user.email);
+      window._tsi_override_principal = user.email;
+      window._tsi_override_email = user.email;
+      if (user.phone) window._tsi_override_phone = user.phone;
       syncCookieIdentity(user);
       saveSdkBucket(`user:${user.email}`);
+      setTimeout(() => saveSdkBucket(`user:${user.email}`), 800);
 
       showToast(`Welcome to Meta India, ${user.name}! Please confirm your cookie preferences below to finish setup.`, 'success');
       await refreshConsentAndRender();
@@ -487,27 +492,6 @@
     const rightsUrl = `${state.config.simplyConsentFrontendUrl}/portal/${encodeURIComponent(state.config.companyId)}`;
     $('side-rights-link').href = rightsUrl;
     $('footer-rights-link').href = rightsUrl;
-
-    // Left sidebar ecosystem apps
-    $('side-app-list').innerHTML = state.config.apps
-      .map(
-        (a) => `
-        <button type="button" class="menu-btn side-switch-app" data-app-key="${escapeHtml(a.key)}" style="${
-          a.key === state.appKey ? 'background:var(--meta-blue-soft);color:var(--meta-blue);' : ''
-        }">
-          <span>${escapeHtml(a.name)}</span>
-          <span style="font-size:11px;opacity:0.8;">${a.key === state.appKey ? 'Active' : 'Switch'}</span>
-        </button>`
-      )
-      .join('');
-
-    document.querySelectorAll('.side-switch-app').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const key = btn.getAttribute('data-app-key');
-        const target = state.config.apps.find((a) => a.key === key);
-        navigateWithContext(key, target?.defaultPolicyId || 'meta-core-privacy');
-      });
-    });
 
     // Composer
     const compAvatar = $('composer-avatar');
@@ -781,7 +765,13 @@
       if (mode === 'signup') {
         const email = $('signup-email').value.trim().toLowerCase();
         const phone = $('signup-phone').value.trim();
-        openPrivacyNotice(email ? { principal: email, email, phone } : {});
+        const hasGuestToken = Boolean(localStorage.getItem(tokenStorageKey()));
+        const currentPid = localStorage.getItem('tsidpdp_principal_id') || '';
+        if (hasGuestToken && currentPid.startsWith('principal_')) {
+          openPrivacyNotice({ principal: currentPid, email: email || undefined, phone: phone || undefined });
+        } else {
+          openPrivacyNotice(email ? { principal: email, email, phone } : {});
+        }
       } else {
         const email = $('login-email').value.trim().toLowerCase();
         openPrivacyNotice(email ? { principal: email, email } : {});
@@ -789,7 +779,9 @@
     }
 
     $('signup-consent-checkbox').addEventListener('change', (e) => {
-      if (e.target.checked) openPolicyFromAuthForm('signup');
+      if (e.target.checked && !localStorage.getItem(tokenStorageKey())) {
+        openPolicyFromAuthForm('signup');
+      }
     });
     $('signup-open-policy-btn').addEventListener('click', (e) => {
       e.preventDefault();
@@ -868,9 +860,27 @@
       }
 
       saveSdkBucket('__guest__');
+      const guestCookieSnapshot = {};
+      if (state.config?.companyId) {
+        const cid = state.config.companyId;
+        [
+          `sgrc_cookie_consent_${cid}`,
+          `sgrc_cookie_principal_${cid}`,
+          `sgrc_cookie_token_${cid}`,
+          `sgrc_cookie_email_${cid}`,
+          `sgrc_cookie_phone_${cid}`,
+          `sgrc_cookie_name_${cid}`,
+        ].forEach((k) => {
+          const v = localStorage.getItem(k);
+          if (v != null) guestCookieSnapshot[k] = v;
+        });
+      }
       state.pendingBucketKey = `user:${email}`;
       state.pendingSignupPayload = payload;
       loadSdkBucket(state.pendingBucketKey);
+      if (state.config?.companyId && !localStorage.getItem(cookieStorageKey())) {
+        Object.entries(guestCookieSnapshot).forEach(([k, v]) => localStorage.setItem(k, v));
+      }
       openPrivacyNotice({ principal: email, email, phone });
     });
 
@@ -898,6 +908,10 @@
         loadSdkBucket(`user:${user.email}`);
         syncCookieIdentity(user);
         saveSdkBucket(`user:${user.email}`);
+        if (localStorage.getItem(cookieStorageKey()) && window.SgrcCookieBanner?.setIdentity) {
+          await new Promise((resolve) => setTimeout(resolve, 600));
+          saveSdkBucket(`user:${user.email}`);
+        }
         sessionStorage.setItem('portal_just_logged_in', '1');
         window.location.reload();
       } catch (err) {
