@@ -201,7 +201,8 @@
     if (state.bannerLoaded || !state.config?.companyId) return;
     const { simplyConsentApiUrl, companyId } = state.config;
     const s = document.createElement('script');
-    s.src = `${simplyConsentApiUrl}/sdk/v1/sgrc-cookie-banner.js?company_id=${encodeURIComponent(companyId)}&v=2`;
+    s.src = `http://localhost:3000/sdk/v1/sgrc-cookie-banner.js?company_id=${encodeURIComponent(companyId)}&v=2`;
+    s.setAttribute('data-api-base', simplyConsentApiUrl);
     s.setAttribute('data-company', companyId);
     if (state.appKey) s.setAttribute('data-app', state.appKey);
     s.async = true;
@@ -223,7 +224,8 @@
     }
 
     const s = document.createElement('script');
-    s.src = `${simplyConsentApiUrl}/sdk/v1/consent-widget.js?company_id=${encodeURIComponent(companyId)}&v=2`;
+    s.src = `http://localhost:3000/sdk/v1/consent-widget.js?company_id=${encodeURIComponent(companyId)}&v=2`;
+    s.setAttribute('data-api-base', simplyConsentApiUrl);
     s.setAttribute('data-company', companyId);
     s.setAttribute('data-policy', state.policyId);
     if (state.appKey) s.setAttribute('data-app', state.appKey);
