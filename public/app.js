@@ -871,11 +871,22 @@
       hideToast();
       const email = $('login-email').value.trim().toLowerCase();
       const password = $('login-password').value;
+      const guestPrincipalId =
+        localStorage.getItem('tsidpdp_principal_id') ||
+        (state.config?.companyId ? localStorage.getItem(`sgrc_cookie_principal_${state.config.companyId}`) : '') ||
+        '';
+      const guestTokenKey = tokenStorageKey();
+      const guestConsentToken = guestTokenKey ? localStorage.getItem(guestTokenKey) : null;
       try {
         const res = await fetch('/api/portal/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify({
+            email,
+            password,
+            companyId: state.config?.companyId,
+            guestPrincipalId,
+          }),
         });
         const data = await res.json();
         if (!res.ok) {
@@ -887,6 +898,10 @@
         localStorage.setItem('portal_current_user', JSON.stringify(user));
         localStorage.setItem('portal_view', 'portal');
         loadSdkBucket(`user:${user.email}`);
+        if (guestTokenKey && guestConsentToken && !localStorage.getItem(guestTokenKey)) {
+          localStorage.setItem(guestTokenKey, guestConsentToken);
+          localStorage.setItem(`${guestTokenKey}_principal`, user.email);
+        }
         syncCookieIdentity(user);
         saveSdkBucket(`user:${user.email}`);
         if (localStorage.getItem(cookieStorageKey()) && window.SgrcCookieBanner?.setIdentity) {

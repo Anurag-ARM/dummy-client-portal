@@ -261,9 +261,11 @@ app.post('/api/portal/signup', async (req, res) => {
   });
 });
 
-app.post('/api/portal/login', (req, res) => {
+app.post('/api/portal/login', async (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
+  const companyId = String(req.body?.companyId || META_COMPANY_ID).trim();
+  const guestPrincipalId = String(req.body?.guestPrincipalId || '').trim();
   if (!email || !password) {
     return res.status(400).json({ status: 'error', message: 'Email and password are required.' });
   }
@@ -272,9 +274,34 @@ app.post('/api/portal/login', (req, res) => {
   if (!user || !verifyPassword(password, user.passwordHash)) {
     return res.status(401).json({ status: 'error', message: 'Invalid email or password.' });
   }
+
+  let attestation = null;
+  if (guestPrincipalId && guestPrincipalId !== user.email) {
+    attestation = await attestContactsWithSimplyConsent({
+      companyId,
+      principalId: guestPrincipalId,
+      email: user.email,
+      phone: user.phone,
+      name: user.name,
+    });
+  } else if (!user.attested) {
+    attestation = await attestContactsWithSimplyConsent({
+      companyId,
+      principalId: user.email,
+      email: user.email,
+      phone: user.phone,
+      name: user.name,
+    });
+  }
+
+  if (attestation?.attested && !user.attested) {
+    user.attested = true;
+    writeUsers(users);
+  }
+
   return res.json({
     status: 'success',
-    data: { user: sanitizeUser(user) },
+    data: { user: sanitizeUser(user), attestation },
   });
 });
 
