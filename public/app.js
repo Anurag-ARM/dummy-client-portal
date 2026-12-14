@@ -199,9 +199,10 @@
   // ---------------------------------------------------------------------------
   function injectCookieBanner() {
     if (state.bannerLoaded || !state.config?.companyId) return;
-    const { simplyConsentApiUrl, companyId } = state.config;
+    const { simplyConsentApiUrl, simplyConsentFrontendUrl, companyId } = state.config;
+    const frontendBase = (simplyConsentFrontendUrl || window.location.origin).replace(/\/+$/, '');
     const s = document.createElement('script');
-    s.src = `http://localhost:3000/sdk/v1/sgrc-cookie-banner.js?company_id=${encodeURIComponent(companyId)}&v=2`;
+    s.src = `${frontendBase}/sdk/v1/sgrc-cookie-banner.js?company_id=${encodeURIComponent(companyId)}&v=2`;
     s.setAttribute('data-api-base', simplyConsentApiUrl);
     s.setAttribute('data-company', companyId);
     if (state.appKey) s.setAttribute('data-app', state.appKey);
@@ -212,7 +213,8 @@
 
   function openPrivacyNotice({ principal, email, phone } = {}) {
     if (!state.config?.companyId) return;
-    const { simplyConsentApiUrl, companyId } = state.config;
+    const { simplyConsentApiUrl, simplyConsentFrontendUrl, companyId } = state.config;
+    const frontendBase = (simplyConsentFrontendUrl || window.location.origin).replace(/\/+$/, '');
 
     if (principal) window._tsi_override_principal = principal;
     if (email) window._tsi_override_email = email;
@@ -224,7 +226,7 @@
     }
 
     const s = document.createElement('script');
-    s.src = `http://localhost:3000/sdk/v1/consent-widget.js?company_id=${encodeURIComponent(companyId)}&v=2`;
+    s.src = `${frontendBase}/sdk/v1/consent-widget.js?company_id=${encodeURIComponent(companyId)}&v=2`;
     s.setAttribute('data-api-base', simplyConsentApiUrl);
     s.setAttribute('data-company', companyId);
     s.setAttribute('data-policy', state.policyId);
