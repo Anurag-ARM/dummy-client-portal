@@ -199,10 +199,10 @@
   // ---------------------------------------------------------------------------
   function injectCookieBanner() {
     if (state.bannerLoaded || !state.config?.companyId) return;
-    const { simplyConsentApiUrl, simplyConsentFrontendUrl, companyId } = state.config;
-    const frontendBase = (simplyConsentFrontendUrl || window.location.origin).replace(/\/+$/, '');
+    const { simplyConsentApiUrl, companyId } = state.config;
+    const apiBase = (simplyConsentApiUrl || window.location.origin).replace(/\/+$/, '');
     const s = document.createElement('script');
-    s.src = `${frontendBase}/sdk/v1/sgrc-cookie-banner.js?company_id=${encodeURIComponent(companyId)}&v=2`;
+    s.src = `${apiBase}/sdk/v1/sgrc-cookie-banner.js?company_id=${encodeURIComponent(companyId)}&v=2`;
     s.setAttribute('data-api-base', simplyConsentApiUrl);
     s.setAttribute('data-company', companyId);
     if (state.appKey) s.setAttribute('data-app', state.appKey);
@@ -211,27 +211,28 @@
     state.bannerLoaded = true;
   }
 
-  function openPrivacyNotice({ principal, email, phone } = {}) {
+  function openPrivacyNotice({ principal, email, phone, ageCategory } = {}) {
     if (!state.config?.companyId) return;
-    const { simplyConsentApiUrl, simplyConsentFrontendUrl, companyId } = state.config;
-    const frontendBase = (simplyConsentFrontendUrl || window.location.origin).replace(/\/+$/, '');
+    const { simplyConsentApiUrl, companyId } = state.config;
+    const apiBase = (simplyConsentApiUrl || window.location.origin).replace(/\/+$/, '');
 
     if (principal) window._tsi_override_principal = principal;
     if (email) window._tsi_override_email = email;
     if (phone) window._tsi_override_phone = phone;
 
-    if (state.widgetLoaded && window.TsiDpdpConsent) {
+    if (state.widgetLoaded && window.TsiDpdpConsent && !ageCategory) {
       window.TsiDpdpConsent.openNotice({ principal, email, phone });
       return;
     }
 
     const s = document.createElement('script');
-    s.src = `${frontendBase}/sdk/v1/consent-widget.js?company_id=${encodeURIComponent(companyId)}&v=2`;
+    s.src = `${apiBase}/sdk/v1/consent-widget.js?company_id=${encodeURIComponent(companyId)}&v=2`;
     s.setAttribute('data-api-base', simplyConsentApiUrl);
     s.setAttribute('data-company', companyId);
     s.setAttribute('data-policy', state.policyId);
     if (state.appKey) s.setAttribute('data-app', state.appKey);
     s.setAttribute('data-language', 'en');
+    if (ageCategory) s.setAttribute('data-age-category', ageCategory);
     if (principal) s.setAttribute('data-principal', principal);
     if (email) s.setAttribute('data-email', email);
     if (phone) s.setAttribute('data-phone', phone);
@@ -644,6 +645,23 @@
     }
   }
 
+  const navGuardianBtn = document.getElementById('nav-guardian-btn');
+  if (navGuardianBtn) {
+    navGuardianBtn.addEventListener('click', () => {
+      try {
+        for (const key of Object.keys(localStorage)) {
+          if (key.startsWith('tsidpdp_consent_token_') || key.startsWith('tsidpdp_guardian_')) {
+            localStorage.removeItem(key);
+          }
+        }
+      } catch {
+        // ignore storage errors
+      }
+      const principal = getActivePrincipalId() || `minor_${Date.now()}@example.in`;
+      openPrivacyNotice({ principal, email: principal.includes('@') ? principal : undefined });
+    });
+  }
+
   function navigateWithContext(appKey, policyId) {
     const params = new URLSearchParams(window.location.search);
     params.set('app', appKey);
@@ -714,6 +732,35 @@
 
     $('signup-consent-checkbox').addEventListener('change', (e) => {
       if (e.target.checked && !localStorage.getItem(tokenStorageKey())) {
+        const isAdult = window.confirm(
+          'Are you 18 years of age or older?\n\nClick OK for Yes (18+), or Cancel if you are under 18 (Guardian Consent required).'
+        );
+        if (!isAdult) {
+          try {
+            for (const key of Object.keys(localStorage)) {
+              if (
+                key.startsWith('tsidpdp_consent_token_') ||
+                key.startsWith('tsidpdp_guardian_') ||
+                key.startsWith('tsidpdp_age_')
+              ) {
+                localStorage.removeItem(key);
+              }
+            }
+          } catch {
+            // ignore storage errors
+          }
+          // Force fresh widget initialization with data-age-category="minor"
+          state.widgetLoaded = false;
+          const existingOverlay = document.getElementById('tsi-dpdp-modal-overlay');
+          if (existingOverlay) existingOverlay.remove();
+          const emailVal = ($('signup-email')?.value || '').trim();
+          openPrivacyNotice({
+            principal: emailVal || `minor_${Date.now()}@example.in`,
+            email: emailVal || undefined,
+            ageCategory: 'minor',
+          });
+          return;
+        }
         openPolicyFromAuthForm('signup');
       }
     });
